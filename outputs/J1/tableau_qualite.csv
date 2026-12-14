@@ -1,0 +1,9 @@
+contrôle,résultat,décision,justification
+Titres manquants,2 / 30000,Remplacer par une chaîne vide avant concaténation titre + texte,Le corps de l'avis est toujours présent : supprimer ces lignes ferait perdre de l'information inutilement
+Textes vides (content),0,Aucune action,Aucun avis sans texte (au moins 40 caractères)
+Doublons exacts,0 (dont 2 contenus identiques à titre différent),Aucune suppression,Aucune ligne strictement dupliquée ; les 2 contenus répétés ont des titres différents (risque de fuite négligeable)
+"Labels hors {0, 1}",0,Aucune action,Cible binaire valide sur toutes les lignes
+Équilibre des classes,15000 négatifs / 15000 positifs,Séparation stratifiée ; accuracy + recall des négatifs,"Équilibre 50/50 obtenu par construction de l'échantillon, à préserver dans chaque jeu"
+Avis très courts (< 10 mots),7,Conserver,"Avis réels peu nombreux, et le titre complète le texte"
+Longueur moyenne par classe,420 vs 390 caractères ; 77 vs 71 mots (nég. vs pos.),Ne pas utiliser la longueur comme variable principale,Écart faible entre classes : signal peu discriminant
+Mots vides (stop words),'not' dans ENGLISH_STOP_WORDS : True,"Ne pas supprimer les mots vides ; bigrammes (1, 2)",Supprimer les négations inverse le sens d'un avis (démontré en 1.3.c)
