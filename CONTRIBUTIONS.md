@@ -37,3 +37,21 @@ Sorties : `outputs/J2/tableau_comparatif.csv`, `outputs/J2/segments.csv`.
 | **Commun** | Livraison | `Restart & Run All` sans erreur, vérification des valeurs de référence, relecture croisée du cahier. |
 
 Parties 2 (C2.1, C2.2) et 3 (A2.1, A2.2), facultatives : non réalisées au Jour 2.
+
+## Jour 3
+
+Cahier : `notebooks/tp/TP_J3_B.ipynb` (Partie 1 — Obligatoire, étapes 3.1.a à 3.6.b et questions de recul).
+Sorties : `models/modele_optimise.joblib`, `outputs/J3/comparaison_ml_dl.csv`.
+
+| Membre | Activités / étapes | Détail |
+|---|---|---|
+| **Yanis Helali** | 3.1 (3.1.a – 3.1.c) | Jeu de développement (24 000 avis), validation croisée à 5 plis de Naive Bayes, de la régression logistique et du SVM linéaire, comparaison des écarts à l'écart-type des plis. |
+| **Yanis Helali** | 3.2 (3.2.a – 3.2.c) | `RandomizedSearchCV` (C = 8, 1-2 grammes, `min_df` = 3), probabilités hors-échantillon, courbes selon le seuil, règle métier : seuil 0,5 et relecture des avis ambigus. |
+| **Yanis Helali** | 3.3 (3.3.a – 3.3.g) | Évaluation unique sur le test (accuracy 0,903, AUC 0,965), métriques recalculées à la main, courbes ROC, phrases difficiles, bootstrap, courbe d'apprentissage, sauvegarde de `modele_optimise.joblib`. |
+| **Romain Pintre** | 3.4 (3.4.a – 3.4.e) | Entrées denses (5 000 termes), MLP Keras 5 000 – 64 – 1 (320 129 paramètres), arrêt précoce, courbes par epoch, évaluation sur la validation. |
+| **Romain Pintre** | 3.5 (3.5.a – 3.5.c) | Réseau surdimensionné sans régularisation, effet de la taille de batch, diagnostic symptôme / cause / remède. |
+| **Romain Pintre** | 3.6 (3.6.a – 3.6.b) | Tableau comparatif ML / DL exporté dans `comparaison_ml_dl.csv`, analyse des performances et des limites. |
+| **Romain Pintre** | Questions de recul (6.7) | Réponses aux 5 questions de recul du Jour 3. |
+| **Commun** | Livraison | `Restart & Run All` sans erreur, vérification des valeurs de référence, relecture croisée effectuée. |
+
+Parties 2 (C3.1, C3.2) et 3 (A3.1, A3.2), facultatives : non réalisées au Jour 3.
