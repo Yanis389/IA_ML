@@ -1,4 +1,87 @@
-# Kit projet B — AI-Powered Review & Customer Experience Platform
+# Polarité des avis clients — Projet B
+
+Module Intelligence Artificielle — Machine Learning (IPSSI). Auteurs : **Yanis Helali** et **Romain Pintre**.
+
+## Objectif et limites
+
+Estimer si un avis client en anglais est **positif ou négatif**, avec une probabilité, pour que le service client traite en priorité les avis négatifs. Le modèle retenu est un TF-IDF (1-2 grammes) suivi d'une régression logistique, servi par une API FastAPI et une interface Streamlit.
+
+Ce que le modèle **ne fait pas** :
+- il ne détecte pas les faux avis ;
+- il ne traite que l'anglais et n'a pas de classe neutre (les avis 3 étoiles sont absents des données) ;
+- il comprend mal les doubles négations et l'ironie (« not bad at all » est classé négatif) ;
+- il ne remplace pas la réponse humaine au client.
+
+## Structure du dépôt
+
+```text
+notebooks/tp/        cahiers J1 à J3, exécutés
+outputs/J1 J2 J3/    tableaux, segments et comparaisons produits par les cahiers
+models/              modele_optimise.joblib (J3)
+app/                 train_model.py, api/, webapp/, tests/, models/model.json (J4)
+preuves_J4/          captures commentées et sortie pytest
+note_methodologique.pdf
+CONTRIBUTIONS.md
+```
+
+## Installation
+
+Python 3.11. Les données ne sont pas versionnées : voir [Données et sources](#données-et-sources).
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Linux / macOS : `python3.11 -m venv .venv && source .venv/bin/activate`.
+
+## Lancement
+
+Toutes les commandes se lancent depuis `app/`, dans cet ordre.
+
+```bash
+cd app
+python train_model.py              # 1. entraîne et écrit models/model.joblib + models/model.json
+uvicorn api.main:app --reload      # 2. API : http://127.0.0.1:8000/docs
+streamlit run webapp/app.py        # 3. interface (second terminal) : http://localhost:8501
+pytest -q                          # 4. tests (11 attendus)
+```
+
+`model.joblib` n'est pas fourni par le dépôt : lancez l'étape 1 avant les autres.
+
+## Exemple d'appel
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
+     -d '{"text": "Great product, works exactly as described. Fast delivery."}'
+```
+
+Réponse :
+
+```json
+{"sentiment": "positive", "positive_probability": 0.9991, "model_version": "1.0.0", "warnings": []}
+```
+
+| Code | Cas |
+|---|---|
+| 200 | prédiction (avec avertissements si le texte fait moins de 4 mots ou si l'avis est ambigu) |
+| 400 | aucun mot exploitable (par exemple `"!!!???"`) |
+| 422 | contrat non respecté : texte de moins de 3 ou de plus de 5 000 caractères, champ manquant ou en trop |
+| 503 | modèle absent |
+| 500 | erreur interne (message générique, détail dans les journaux du serveur) |
+
+## Performances sur le test (6 000 avis, ouvert une seule fois)
+
+| Accuracy | Precision | Recall | F1 | ROC AUC |
+|---|---|---|---|---|
+| 0,9028 | 0,9073 | 0,8973 | 0,9023 | 0,9653 |
+
+Intervalle de confiance à 95 % de l'accuracy (bootstrap) : [0,895 ; 0,910]. Un classement au hasard obtient 0,500.
+
+---
+
+## Contenu du kit
 
 Module **Intelligence Artificielle — Machine Learning** (4 jours).
 

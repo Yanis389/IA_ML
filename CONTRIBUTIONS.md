@@ -55,3 +55,19 @@ Sorties : `models/modele_optimise.joblib`, `outputs/J3/comparaison_ml_dl.csv`.
 | **Commun** | Livraison | `Restart & Run All` sans erreur, vérification des valeurs de référence, relecture croisée effectuée. |
 
 Parties 2 (C3.1, C3.2) et 3 (A3.1, A3.2), facultatives : non réalisées au Jour 3.
+
+## Jour 4
+
+Dossier : `app/` (activités 4.1 à 4.6, Partie 1 — Obligatoire).
+Sorties : `app/models/model.json`, `preuves_J4/`, `README.md`, `note_methodologique.pdf`.
+
+| Membre | Activités / étapes | Détail |
+|---|---|---|
+| **Yanis Helali** | 4.1 (4.1.a – 4.1.f) | Script `train_model.py` : pipeline complet, métriques de test identiques au J3, sérialisation et fiche du modèle. |
+| **Yanis Helali** | 4.2 (4.2.a – 4.2.c) et 4.3 (4.3.a – 4.3.b) | Contrat Pydantic, `POST /predict`, avertissements métier, codes d'erreur, recette dans `/docs`. |
+| **Romain Pintre** | 4.4 (4.4.a – 4.4.d) | Interface Streamlit qui appelle l'API, gestion des erreurs, limites affichées. |
+| **Romain Pintre** | 4.5 (4.5.a – 4.5.f) | 11 tests pytest, dont le test de l'interface avec l'API arrêtée. |
+| **Romain Pintre** | 4.6 (4.6.a – 4.6.c) et questions de recul (7.7) | README, note méthodologique, réflexion MLOps. |
+| **Commun** | Livraison | Tests et lancement vérifiés. |
+
+Parties 2 (C4.1 à C4.3) et 3 (A4.1 à A4.3), facultatives : non réalisées au Jour 4.

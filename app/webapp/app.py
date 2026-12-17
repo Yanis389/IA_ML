@@ -9,9 +9,7 @@ Variable d'environnement : API_URL (défaut http://127.0.0.1:8000)
 from __future__ import annotations
 
 import os
-from datetime import date, timedelta
 
-import pandas as pd
 import requests
 import streamlit as st
 
@@ -23,9 +21,23 @@ st.title("Polarité d'un avis client")
 
 
 def appeler_api(methode: str, chemin: str, donnees: dict | None = None):
-    """Appel HTTP avec messages d'erreur compréhensibles."""
-    # TODO 4.4.c — Gérer : API injoignable (message clair, pas de plantage), 422 (champs refusés), autres codes >= 400.
-    r = requests.request(methode, f"{API_URL}{chemin}", json=donnees, timeout=TIMEOUT)
+    """Appel HTTP avec messages d'erreur compréhensibles (4.4.c). Retourne None en cas d'échec."""
+    try:
+        r = requests.request(methode, f"{API_URL}{chemin}", json=donnees, timeout=TIMEOUT)
+    except requests.exceptions.RequestException:
+        st.error(f"API injoignable à l'adresse {API_URL}. Lancez-la depuis app/ : uvicorn api.main:app --reload")
+        return None
+    if r.status_code == 422:
+        refus = [f"- {'.'.join(str(p) for p in e['loc'][1:]) or 'requête'} : {e['msg']}" for e in r.json()["detail"]]
+        st.error("Saisie refusée par l'API :\n" + "\n".join(refus))
+        return None
+    if r.status_code >= 400:
+        try:
+            detail = r.json().get("detail", r.text)
+        except ValueError:
+            detail = r.text
+        st.error(f"Erreur {r.status_code} : {detail}")
+        return None
     return r.json()
 
 
@@ -34,12 +46,22 @@ with st.sidebar:
     if etat:
         st.success(f"API joignable — modèle chargé : {etat['model_loaded']} (version {etat['model_version']})")
 
-# TODO 4.4.d — Afficher en permanence les limites du modèle.
+# 4.4.d — limites du modèle, toujours visibles
+st.info("Ce modèle classe la polarité ; il ne détecte pas les faux avis. Avis en anglais uniquement.")
 
-# TODO 4.4.a — Créer les widgets de saisie adaptés aux variables attendues par l'API.
-donnees = {}
+# 4.4.a — saisie
+texte = st.text_area("Avis client (en anglais)",
+                     value="Great product, works exactly as described. Fast delivery.",
+                     height=150)
+donnees = {"text": texte}
 
-# TODO 4.4.b — Au clic, envoyer la requête à POST /predict et afficher le résultat de façon compréhensible (st.metric).
+# 4.4.b — prédiction
 if st.button("Prédire", type="primary"):
     resultat = appeler_api("POST", "/predict", donnees)
-    st.json(resultat)
+    if resultat:
+        gauche, droite = st.columns(2)
+        gauche.metric("Sentiment", "Positif" if resultat["sentiment"] == "positive" else "Négatif")
+        droite.metric("Probabilité « positif »", f"{resultat['positive_probability']:.0%}")
+        for message in resultat["warnings"]:
+            st.warning(message)
+        st.caption(f"Version du modèle : {resultat['model_version']}")

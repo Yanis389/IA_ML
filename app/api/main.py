@@ -12,9 +12,9 @@ import logging
 from pathlib import Path
 
 import joblib
-import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from .features import nettoyer
 from .schemas import PredictionInput, PredictionOutput
 
 BASE = Path(__file__).resolve().parents[1]
@@ -37,17 +37,41 @@ def health() -> dict:
     return {"status": "ok", "model_loaded": model is not None, "model_version": meta.get("model_version")}
 
 
-# TODO 4.3.a — Gestion des erreurs : 503 si le modèle est absent, 400 pour une règle métier,
-#              gestionnaire global qui renvoie un 500 générique et journalise la trace côté serveur.
+# 4.3.a — Gestion des erreurs
+def modele_disponible() -> None:
+    """503 tant que le modèle n'est pas chargé."""
+    if model is None:
+        raise HTTPException(status_code=503, detail="Modèle non chargé : lancez d'abord python train_model.py")
+
+
+@app.exception_handler(Exception)
+def erreur_interne(request: Request, exc: Exception) -> JSONResponse:
+    """500 générique : la trace reste dans les journaux du serveur, jamais chez le client."""
+    log.exception("Erreur interne sur %s %s", request.method, request.url.path, exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": "Erreur interne du service"})
 
 
 @app.post("/predict", response_model=PredictionOutput)
 def predict(payload: PredictionInput) -> PredictionOutput:
-    # TODO 4.2.b — Construire l'entrée du modèle, prédire, appliquer le seuil, renvoyer PredictionOutput.
-    # TODO 4.2.c — Ajouter les avertissements métier (voir le document de TP).
-    if model is None:
-        raise HTTPException(status_code=503, detail="Modèle non chargé : lancez d'abord python train_model.py")
-    raise HTTPException(status_code=501, detail="Endpoint à implémenter (TODO 4.2.b)")
+    modele_disponible()
+    mots = nettoyer(payload.text).split()
+    if not any(c.isalpha() for mot in mots for c in mot):      # règle métier : rien à analyser
+        raise HTTPException(status_code=400, detail="Aucun mot exploitable : saisissez un avis en anglais")
 
+    # 4.2.b — le pipeline reçoit le texte brut et fait lui-même le nettoyage
+    proba = float(model.predict_proba([payload.text])[0, 1])
+    seuil = meta.get("decision_threshold", 0.5)
 
-# Complémentaire C4.1 — fiche du modèle
+    # 4.2.c — avertissements métier
+    avertissements = []
+    if len(mots) < 4:
+        avertissements.append("Texte de moins de 4 mots : prédiction peu fiable")
+    if 0.4 <= proba <= 0.6:
+        avertissements.append("Avis ambigu (probabilité entre 0,4 et 0,6) : à relire")
+
+    return PredictionOutput(
+        sentiment="positive" if proba >= seuil else "negative",
+        positive_probability=round(proba, 4),
+        model_version=meta.get("model_version", "absent"),
+        warnings=avertissements,
+    )
